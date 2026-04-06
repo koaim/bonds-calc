@@ -12,6 +12,7 @@ import (
 
 	"github.com/makarychev13/bonds-calc/internal/handler/bonds"
 	"github.com/makarychev13/bonds-calc/internal/provider/tbank"
+	bondsuc "github.com/makarychev13/bonds-calc/internal/usecase/bonds"
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
 	"opensource.tbank.ru/invest/invest-go/investgo"
@@ -60,7 +61,7 @@ func main() {
 
 	mux := http.NewServeMux()
 	mux.Handle("POST /find", bonds.NewSearchHandler(bondsApi))
-	//mux.Handle("POST /calcProfit", nil)
+	mux.Handle("POST /calcProfit", bonds.NewProfitHandler(bondsuc.NewProfitCalculator(bondsApi)))
 
 	server := &http.Server{
 		Addr:         ":8080",
@@ -69,8 +70,18 @@ func main() {
 		Handler:      mux,
 	}
 
-	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
-		logger.Error("server failed", "err", err)
-		os.Exit(1)
+	go func() {
+		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			logger.Error("server failed", "err", err)
+			os.Exit(1)
+		}
+	}()
+
+	<-ctx.Done()
+	shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	if err := server.Shutdown(shutdownCtx); err != nil {
+		logger.Error("server shutdown failed", "err", err)
 	}
 }

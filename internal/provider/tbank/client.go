@@ -2,11 +2,11 @@ package tbank
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"slices"
 
 	"github.com/makarychev13/bonds-calc/internal/domain/bond"
+	"github.com/makarychev13/bonds-calc/internal/domain/money"
 	"opensource.tbank.ru/invest/invest-go/investgo"
 	pb "opensource.tbank.ru/invest/invest-go/proto"
 )
@@ -27,20 +27,43 @@ func NewClient(ctx context.Context, config investgo.Config, logger investgo.Logg
 	return &Client{pbCl, client}, nil
 }
 
-func (c *Client) GetBond(ctx context.Context, ticker string) ([]bond.Bond, error) {
-	res, err := c.intrumentsCl.BondBy(ctx, &pb.InstrumentRequest{
-		IdType: pb.InstrumentIdType_INSTRUMENT_ID_TYPE_UID,
-		Id:     ticker,
+func (c *Client) GetCoupons(ctx context.Context, uid string) ([]bond.Coupon, error) {
+	res, err := c.intrumentsCl.GetBondCoupons(ctx, &pb.GetBondCouponsRequest{
+		InstrumentId: uid,
 	})
 	if err != nil {
 		return nil, err
 	}
 
-	b, _ := json.Marshal(res)
+	coupons := make([]bond.Coupon, len(res.GetEvents()))
+	for i, v := range res.GetEvents() {
+		coupons[i] = bond.Coupon{
+			Date:   v.CouponDate.AsTime(),
+			Value:  toMoney(v.PayOneBond),
+			Period: v.CouponPeriod,
+		}
+	}
 
-	fmt.Println(string(b))
+	return coupons, nil
+}
 
-	return nil, nil
+func (c *Client) GetBond(ctx context.Context, uid string) (bond.Bond, error) {
+	res, err := c.intrumentsCl.BondBy(ctx, &pb.InstrumentRequest{
+		IdType: pb.InstrumentIdType_INSTRUMENT_ID_TYPE_UID,
+		Id:     uid,
+	})
+	if err != nil {
+		return bond.Bond{}, err
+	}
+
+	return bond.Bond{
+		Nominal:      toMoney(res.Instrument.Nominal),
+		InitNominal:  toMoney(res.Instrument.InitialNominal),
+		Amortization: res.Instrument.AmortizationFlag,
+		Currency:     money.RUB,
+		MaturityDate: res.Instrument.MaturityDate.AsTime(),
+		CallDate:     new(res.Instrument.CallDate.AsTime()),
+	}, nil
 }
 
 // FindBonds - найти облишации, отсортированные по имени
