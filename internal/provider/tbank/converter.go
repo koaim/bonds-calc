@@ -1,7 +1,7 @@
 package tbank
 
 import (
-	"github.com/makarychev13/bonds-calc/internal/domain/money"
+	"github.com/makarychev13/bonds-calc/internal/core/money"
 	investapi "opensource.tbank.ru/invest/invest-go/proto"
 )
 

@@ -10,6 +10,8 @@ const (
 )
 
 var (
+	Empty = Money{0, 0, 0}
+
 	ErrNegativeValue = errors.New("negative money")
 )
 

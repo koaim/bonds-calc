@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -43,7 +42,6 @@ func main() {
 		logger.Fatalf("client creating error %v", err.Error())
 	}
 	defer func() {
-		logger.Infof("closing client connection")
 		err := client.Stop()
 		if err != nil {
 			logger.Errorf("client shutdown error %v", err.Error())
@@ -55,9 +53,6 @@ func main() {
 		logger.Error(err)
 		return
 	}
-
-	_, err = bondsApi.GetBond(context.Background(), "042e1499-0594-4478-b4b4-2eddcdabb602")
-	fmt.Println(err)
 
 	mux := http.NewServeMux()
 	mux.Handle("POST /find", bonds.NewSearchHandler(bondsApi))

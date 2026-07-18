@@ -1,32 +1,27 @@
 package bonds
 
 import (
-	"github.com/makarychev13/bonds-calc/internal/domain/bond"
-	"github.com/makarychev13/bonds-calc/internal/usecase/bonds"
+	"github.com/makarychev13/bonds-calc/internal/core/portfolio"
 )
 
-func toPortfolio(req profitRequest) bonds.Portfolio {
-	var b []bonds.PortfolioItem
+func toPortfolio(req profitRequest) portfolio.Portfolio {
+	var b []portfolio.Item
 
 	for _, v := range req.Bonds {
-		b = append(b, bonds.PortfolioItem{
-			Info: bond.Info{
-				Name: v.Info.Name,
-				UID:  v.Info.UID,
-				ISIN: v.Info.ISIN,
-			},
+		b = append(b, portfolio.Item{
+			ID:    v.Info,
 			Count: v.Count,
 		})
 	}
 
-	return bonds.Portfolio{b}
+	return portfolio.Portfolio{Bonds: b}
 }
 
-func toProfitResponse(p bonds.Profit) profitResponse {
-	res := profitResponse{nil, p.Absolute, p.Relative}
+func toProfitResponse(p portfolio.Profit) profitResponse {
+	res := profitResponse{Payments: nil, Absolute: p.Absolute, Relative: p.Relative}
 
 	for _, v := range p.Payments {
-		res.Payments = append(res.Payments, payment{v.Date, v.Profit})
+		res.Payments = append(res.Payments, payment{Date: v.Date, Profit: v.Profit, Type: v.Type})
 	}
 
 	return res

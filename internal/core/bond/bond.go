@@ -3,7 +3,7 @@ package bond
 import (
 	"time"
 
-	"github.com/makarychev13/bonds-calc/internal/domain/money"
+	"github.com/makarychev13/bonds-calc/internal/core/money"
 )
 
 const (
@@ -13,16 +13,18 @@ const (
 	RiskLevelHigh
 )
 
+type ID string
 type RiskLevel int
 
 type Info struct {
 	Name   string
-	UID    string
+	UID    ID
 	ISIN   string
 	Ticker string
 }
 
 type Bond struct {
+	ID           ID
 	Nominal      money.Money
 	InitNominal  money.Money
 	Amortization bool

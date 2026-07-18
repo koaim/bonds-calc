@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/makarychev13/bonds-calc/internal/domain/bond"
-	"github.com/makarychev13/bonds-calc/internal/domain/money"
-	"github.com/makarychev13/bonds-calc/internal/usecase/bonds"
+	"github.com/makarychev13/bonds-calc/internal/core/bond"
+	"github.com/makarychev13/bonds-calc/internal/core/money"
+	"github.com/makarychev13/bonds-calc/internal/core/portfolio"
 )
 
 type ProfitHandler struct {
@@ -16,7 +16,7 @@ type ProfitHandler struct {
 }
 
 type profitCalculator interface {
-	CalcProfit(ctx context.Context, p bonds.Portfolio) (bonds.Profit, error)
+	CalcProfit(ctx context.Context, p portfolio.Portfolio) (portfolio.Profit, error)
 }
 
 type profitRequest struct {
@@ -24,7 +24,7 @@ type profitRequest struct {
 }
 
 type portfolioItem struct {
-	Info  bond.Info
+	Info  bond.ID
 	Count uint
 }
 
@@ -37,6 +37,7 @@ type profitResponse struct {
 type payment struct {
 	Date   time.Time
 	Profit money.Money
+	Type   bond.EventType
 }
 
 func NewProfitHandler(calculator profitCalculator) *ProfitHandler {

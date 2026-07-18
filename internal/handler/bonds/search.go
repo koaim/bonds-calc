@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/makarychev13/bonds-calc/internal/domain/bond"
+	"github.com/makarychev13/bonds-calc/internal/core/bond"
 )
 
 type searchReq struct {
