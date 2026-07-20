@@ -6,7 +6,6 @@ import (
 	"sync"
 
 	"github.com/makarychev13/bonds-calc/internal/core/bond"
-	"github.com/makarychev13/bonds-calc/internal/core/money"
 	"golang.org/x/sync/errgroup"
 	"opensource.tbank.ru/invest/invest-go/investgo"
 	pb "opensource.tbank.ru/invest/invest-go/proto"
@@ -65,10 +64,6 @@ func (c *Client) GetEvents(ctx context.Context, uids []bond.ID) (map[bond.ID][]b
 
 			var items []bond.Event
 			for _, v := range res.GetEvents() {
-				if v.GetEventType() != pb.GetBondEventsRequest_EVENT_TYPE_MTY {
-					continue
-				}
-
 				pay := toMoney(v.GetPayOneBond())
 				if pay.Units == 0 && pay.Nano == 0 {
 					continue
@@ -77,7 +72,7 @@ func (c *Client) GetEvents(ctx context.Context, uids []bond.ID) (map[bond.ID][]b
 				items = append(items, bond.Event{
 					Date:  v.GetEventDate().AsTime(),
 					Value: pay,
-					Type:  mapEventType(v.GetEventType()),
+					Type:  toEventType(v.GetEventType()),
 				})
 			}
 
@@ -100,21 +95,6 @@ func (c *Client) GetEvents(ctx context.Context, uids []bond.ID) (map[bond.ID][]b
 	return result, nil
 }
 
-func mapEventType(t pb.GetBondEventsRequest_EventType) bond.EventType {
-	switch t {
-	case pb.GetBondEventsRequest_EVENT_TYPE_CPN:
-		return bond.EventTypeCoupon
-	case pb.GetBondEventsRequest_EVENT_TYPE_CALL:
-		return bond.EventTypeCall
-	case pb.GetBondEventsRequest_EVENT_TYPE_MTY:
-		return bond.EventTypeMaturity
-	case pb.GetBondEventsRequest_EVENT_TYPE_CONV:
-		return bond.EventTypeConversion
-	default:
-		return bond.EventTypeUnspecified
-	}
-}
-
 func (c *Client) GetBond(ctx context.Context, uid string) (bond.Bond, error) {
 	res, err := c.intrumentsCl.BondBy(ctx, &pb.InstrumentRequest{
 		IdType: pb.InstrumentIdType_INSTRUMENT_ID_TYPE_UID,
@@ -128,7 +108,7 @@ func (c *Client) GetBond(ctx context.Context, uid string) (bond.Bond, error) {
 		Nominal:      toMoney(res.Instrument.Nominal),
 		InitNominal:  toMoney(res.Instrument.InitialNominal),
 		Amortization: res.Instrument.AmortizationFlag,
-		Currency:     money.RUB,
+		Currency:     res.Instrument.Currency,
 		MaturityDate: res.Instrument.MaturityDate.AsTime(),
 		CallDate:     new(res.Instrument.CallDate.AsTime()),
 	}, nil
@@ -156,7 +136,7 @@ func (c *Client) GetBonds(ctx context.Context, uids []bond.ID) (map[bond.ID]bond
 				InitNominal:  toMoney(res.Instrument.InitialNominal),
 				Amortization: res.Instrument.AmortizationFlag,
 				RiskLevel:    bond.RiskLevel(res.Instrument.RiskLevel),
-				Currency:     money.RUB,
+				Currency:     res.Instrument.Currency,
 				MaturityDate: res.Instrument.MaturityDate.AsTime(),
 				CallDate:     new(res.Instrument.CallDate.AsTime()),
 			}

@@ -14,7 +14,7 @@ type Profit struct {
 }
 
 type Payment struct {
-	Date   time.Time
-	Profit money.Money
-	Type   bond.EventType
+	Date  time.Time
+	Value money.Money
+	Type  bond.EventType
 }

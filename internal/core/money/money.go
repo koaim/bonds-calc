@@ -5,25 +5,19 @@ import (
 	"fmt"
 )
 
-const (
-	RUB Currency = iota + 1
-)
-
 var (
-	Empty = Money{0, 0, 0}
+	Empty = Money{"", 0, 0}
 
 	ErrNegativeValue = errors.New("negative money")
 )
 
-type Currency int
-
 type Money struct {
-	Currency Currency
+	Currency string
 	Units    uint //рубли
 	Nano     uint //копейки
 }
 
-func New(r, p uint, c Currency) Money {
+func New(r, p uint, c string) Money {
 	return Money{c, r, p}
 }
 

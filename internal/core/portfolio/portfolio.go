@@ -24,18 +24,18 @@ func (p Portfolio) BondIDs() []bond.ID {
 }
 
 func (p Portfolio) CalcProfit(events map[bond.ID][]bond.Event) Profit {
-	prf := Profit{Absolute: money.Money{Currency: money.RUB}}
+	prf := Profit{Absolute: money.Money{Currency: "RUB"}}
 
 	for _, b := range p.Bonds {
 		for _, e := range events[b.ID] {
 			payment := Payment{
-				Date:   e.Date,
-				Profit: e.Value.Product(b.Count),
-				Type:   e.Type,
+				Date:  e.Date,
+				Value: e.Value.Product(b.Count),
+				Type:  e.Type,
 			}
 
 			prf.Payments = append(prf.Payments, payment)
-			prf.Absolute = prf.Absolute.Add(payment.Profit)
+			prf.Absolute = prf.Absolute.Add(payment.Value)
 		}
 	}
 

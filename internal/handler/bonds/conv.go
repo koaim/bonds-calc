@@ -21,7 +21,7 @@ func toProfitResponse(p portfolio.Profit) profitResponse {
 	res := profitResponse{Payments: nil, Absolute: p.Absolute, Relative: p.Relative}
 
 	for _, v := range p.Payments {
-		res.Payments = append(res.Payments, payment{Date: v.Date, Profit: v.Profit, Type: v.Type})
+		res.Payments = append(res.Payments, payment{Date: v.Date, Profit: v.Value, Type: v.Type})
 	}
 
 	return res

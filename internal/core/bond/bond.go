@@ -29,7 +29,7 @@ type Bond struct {
 	InitNominal  money.Money
 	Amortization bool
 	RiskLevel    RiskLevel
-	Currency     money.Currency
+	Currency     string
 	MaturityDate time.Time
 	CallDate     *time.Time
 }
